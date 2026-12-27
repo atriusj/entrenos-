@@ -41,6 +41,122 @@
     'Remo a un brazo': { id: 'kb-remo-1b', tipo: 'remo' },
     'Remo inclinado': { id: 'kb-remo-inclinado', tipo: 'remo', sinApoyo: true }
   };
+  // Más familias: [cabeza, hombro, cadera, rodilla, tobillo, codo, mano, (rodilla2, tobillo2)]
+  const A = TOBILLO, PIE = [[94,35],[92,53],[90,108],[90,153],A];
+  const de = (e, m) => PIE.concat([e, m]);
+  const nuevo = (tipo, dur, pasos, ...consejos) => { TIPOS[tipo] = { dur, pasos, error: consejos.pop(), consejos }; };
+  nuevo('muerto', 2800, [de([92,83],[93,111]), [[130,95],[113,100],[60,122],[96,155],A,[112,128],[111,156]]], 'Cadera atrás y espalda plana.', 'La carga sube pegada a las piernas.', 'Redondear la espalda.');
+  nuevo('rumano', 2800, [de([92,83],[93,111]), [[128,82],[110,90],[62,115],[86,156],A,[110,118],[110,146]]], 'Rodillas apenas flexionadas.', 'Baja hasta notar los isquios.', 'Convertirlo en sentadilla.');
+  nuevo('zancada', 2800, [de([92,83],[92,111]).concat([[90,153],A]), [[90,63],[88,81],[86,136],[128,155],[126,198],[88,111],[88,139],[72,180],[35,192]]], 'Paso amplio y torso alto.', 'Empuja con el pie de delante.', 'Golpear el suelo con la rodilla.');
+  nuevo('flexion', 2200, [[[165,115],[148,125],[100,150],[65,171],[30,192],[148,160],[148,196]], [[168,166],[150,172],[100,179],[65,186],[30,192],[124,165],[148,196]]], 'Cuerpo en línea recta.', 'Codos a unos 45 grados del cuerpo.', 'Hundir la cadera.');
+  const PL = [[167,152],[148,160],[100,172],[65,182],[30,192],[148,196],[174,196]];
+  nuevo('plancha', 3000, [PL, PL.map((q,i) => i < 3 ? [q[0], q[1] - 2] : q)], 'Codos bajo los hombros.', 'Aprieta abdomen y glúteos.', 'Subir o hundir la cadera.');
+  nuevo('press', 2400, [de([108,82],[108,55]), de([98,27],[101,9])], 'Abdomen y glúteos firmes.', 'Termina con el brazo junto a la oreja.', 'Arquear la zona lumbar.');
+  nuevo('curl', 2200, [de([93,83],[95,111]), de([95,83],[112,62])], 'Codo pegado al costado.', 'Baja despacio.', 'Balancear el cuerpo.');
+  const TUM = (cad, rod) => [[28,188],[46,192],cad,rod,[140,198],[74,196],[100,197]];
+  nuevo('puente', 2400, [TUM([100,193],[128,155]), TUM([98,162],[140,153])], 'Empuja con los talones.', 'Aprieta glúteos arriba.', 'Arquear la espalda.');
+  nuevo('abdominal', 2200, [[[28,188],[46,192],[102,192],[134,160],[150,198],[48,170],[32,178]], [[58,140],[68,156],[102,192],[134,160],[150,198],[92,162],[74,144]]], 'Sube despegando los omóplatos.', 'Mira al techo, cuello relajado.', 'Tirar de la cabeza.');
+  nuevo('piernas', 3000, [[[28,188],[46,192],[100,192],[145,190],[190,188],[72,196],[98,197]], [[28,188],[46,192],[100,192],[104,147],[108,102],[72,196],[98,197]]], 'Zona lumbar pegada al suelo.', 'Baja con control.', 'Despegar la espalda.');
+  const PS = (e, m) => [[28,188],[46,192],[100,193],[128,155],[140,198],e,m];
+  nuevo('pecho', 2400, [PS([68,196],[68,168]), PS([52,163],[54,135])], 'Muñeca recta sobre el codo.', 'Baja hasta que el codo roce el suelo.', 'Dejar caer el brazo.');
+  nuevo('thruster', 2800, [[[108,101],[99,118],[64,160],[109,157],A,[110,143],[112,116]], de([98,27],[101,9])], 'Sentadilla completa con el peso al pecho.', 'Usa el impulso de piernas para empujar.', 'Empujar antes de extender la cadera.');
+  nuevo('clean', 2400, [[[130,95],[113,100],[60,122],[96,155],A,[108,128],[100,154]], de([106,80],[108,55])], 'Impulso de cadera.', 'Codo pegado al recibir la pesa.', 'Que la pesa golpee el antebrazo.');
+  TIPOS.americano = { ...TIPOS.swing, pasos: TIPOS.swing.pasos.concat([de([99,27],[103,6])]) };
+  const ES = (k1, a1, k2, a2) => [[167,115],[148,125],[100,150],k1,a1,[148,160],[148,196],k2,a2];
+  nuevo('escalador', 1200, [ES([128,172],[100,192],[65,171],[30,192]), ES([65,171],[30,192],[128,172],[100,192])], 'Hombros sobre las manos.', 'Alterna las rodillas al pecho.', 'Levantar mucho la cadera.');
+
+  const mas = (tipo, nombres, extra) => nombres.split(',').forEach(n => {
+    EJERCICIOS[n] = { id: n.toLowerCase().replace(/ /g, '-'), tipo, ...extra };
+  });
+  mas('sentadilla', 'Sentadilla sumo,Sentadilla profunda');
+  mas('sentadilla', 'Sentadilla frontal', { goblet: true });
+  mas('swing', 'Swing a una mano,Swing alterno');
+  mas('americano', 'Swing americano');
+  mas('muerto', 'Peso muerto,Peso muerto sumo', { pesa: true });
+  mas('rumano', 'Peso muerto rumano', { pesa: true });
+  mas('zancada', 'Zancada atrás,Zancadas atrás');
+  mas('flexion', 'Flexiones,Flexiones diamante');
+  mas('plancha', 'Plancha');
+  mas('press', 'Press de hombro', { pesa: true });
+  mas('curl', 'Curl de bíceps', { pesa: true });
+  mas('puente', 'Puente de glúteos');
+  mas('puente', 'Puente de glúteo con peso');
+  mas('abdominal', 'Abdominales');
+  mas('piernas', 'Elevación de piernas');
+  mas('pecho', 'Press de pecho en suelo', { pesa: true });
+  mas('thruster', 'Thruster,Sentadilla con press', { pesa: true });
+  mas('clean', 'Clean', { pesa: true });
+  mas('escalador', 'Escaladores');
+
+  // Movilidad
+  const CU = h => [h,[135,151],[80,151],[80,196],[35,196],[135,175],[135,198]];
+  nuevo('gato', 5000, [CU([150,176]), CU([158,130])], 'Mueve la columna vértebra a vértebra.', 'Acompaña con la respiración.', 'Forzar el cuello.');
+  TIPOS.gato.lomo = [-28, 18];
+  const PERRO = [[142,174],[132,156],[94,112],[73,154],[52,196],[150,177],[167,198]];
+  nuevo('perro', 5000, [PERRO, [[140,178],[129,160],[92,107],[72,152],[52,196],[149,180],[167,198]]], 'Empuja el suelo y eleva la cadera.', 'Flexiona rodillas si hace falta.', 'Redondear la espalda.');
+  nuevo('cobra', 6000, [PERRO, [[158,122],[144,142],[100,188],[65,193],[30,196],[146,171],[156,198]]], 'Pasa despacio de una postura a otra.', 'Hombros lejos de las orejas.', 'Comprimir la zona lumbar.');
+  nuevo('nino', 6000, [CU([154,148]), [[140,190],[122,180],[70,175],[110,196],[65,196],[150,192],[176,197]]], 'Glúteos hacia los talones.', 'Respira y suelta la espalda.', 'Forzar las rodillas.');
+  const ZB = (cab, hom, cad, cod, man) => [cab,hom,cad,[135,155],[135,198],cod,man,[65,196],[25,196]];
+  nuevo('zbaja', 5000, [ZB([94,97],[92,115],[93,170],[105,140],[130,153]), ZB([108,103],[106,121],[108,176],[116,146],[134,155])], 'Adelanta la cadera poco a poco.', 'Torso alto y glúteo de atrás activo.', 'Arquear la zona lumbar.');
+  const LG = ZB([152,152],[135,158],[90,172],[130,178],[125,197]);
+  nuevo('lagarto', 5000, [LG, ZB([154,172],[137,174],[90,178],[126,196],[151,197])], 'Manos por dentro del pie.', 'Deja caer la cadera.', 'Hundir los hombros.');
+  nuevo('estiramiento', 5000, [LG, ZB([150,148],[135,158],[90,172],[135,131],[135,104])], 'Gira desde la parte alta de la espalda.', 'Mira la mano que sube.', 'Girar solo el brazo.');
+  const PA = (cab, hom, cod, man) => [cab,hom,[90,181],[132,192],[100,196],cod,man,[55,191],[14,196]];
+  nuevo('paloma', 7000, [PA([98,110],[95,128],[104,158],[112,196]), PA([157,176],[139,172],[146,195],[176,197])], 'Cadera cuadrada hacia delante.', 'Baja el torso solo hasta donde puedas.', 'Sentir dolor en la rodilla.');
+  nuevo('abrazo', 5000, [TUM([100,192],[128,155]), [[28,188],[46,192],[100,190],[80,153],[122,160],[66,172],[86,157]]], 'Acerca las rodillas con las manos.', 'Relaja hombros y cuello.', 'Tirar con brusquedad.');
+  const RT = (cod, man) => [[108,121],[96,138],[70,178],[116,164],A,cod,man];
+  nuevo('rotacion', 4000, [RT([108,166],[106,195]), RT([96,109],[96,82])], 'Talones apoyados.', 'Abre el pecho al subir el brazo.', 'Dejar caer las rodillas hacia dentro.');
+  nuevo('pistol', 3600, [de([122,57],[149,57]).concat([[90,153],A]), [[110,113],[100,130],[66,172],[108,157],A,[128,133],[155,133],[111,172],[155,176]]], 'Sujétate a un apoyo estable.', 'Baja con control, talón en el suelo.', 'Que la rodilla se hunda hacia dentro.');
+  mas('gato', 'Gato-vaca');
+  mas('perro', 'Perro boca abajo');
+  mas('cobra', 'Perro a cobra');
+  mas('nino', 'Postura del niño');
+  mas('zbaja', 'Zancada baja');
+  mas('lagarto', 'Postura del lagarto');
+  mas('estiramiento', 'Gran estiramiento del mundo');
+  mas('paloma', 'Postura de la paloma');
+  mas('abrazo', 'Abrazo de rodillas');
+  mas('rotacion', 'Sentadilla profunda con rotación');
+  mas('pistol', 'Pistol squat asistida');
+
+  // Resto de ejercicios visibles de perfil (la técnica sale de la descripción de la app)
+  const an = (nombres, dur, pasos, extra) => { const k = 'x' + Object.keys(TIPOS).length; TIPOS[k] = { dur, pasos, consejos: [], error: '' }; mas(k, nombres, extra); };
+  const P = { pesa: true }, U = [94,35], H = [92,53], C = [90,108], R = [90,153];
+  const PLA = [[165,115],[148,125],[100,150],[65,171],[30,192],[148,160],[148,196]];
+  an('Push press', 2600, [de([105,80],[108,55]), [[102,45],[100,63],[86,117],[104,157],A,[113,90],[116,65]], de([98,27],[101,9])], P);
+  an('Extensión de tríceps', 2400, [de([98,27],[80,40]), de([98,27],[101,9])], P);
+  an('Remo vertical', 2200, [de([92,83],[93,111]), de([72,56],[100,74])], P);
+  const paso = (e, m) => [[U,H,C,[105,152],[115,196],e,m,[80,152],[62,194]], [U,H,C,[80,152],[62,194],e,m,[105,152],[115,196]]];
+  an('Paseo del granjero,Paseo de maleta', 1800, paso([92,83],[93,111]), P);
+  an('Paseo en rack', 1800, paso([105,80],[108,55]), P);
+  an('Sentadilla con salto', 1800, [[[108,101],[99,118],[64,160],[109,157],A,[129,122],[156,122]], [[94,15],[92,33],[90,88],[90,133],[90,178],[92,63],[93,91]]]);
+  an('Sentadilla búlgara', 2800, [[[104,45],[102,63],[100,118],[108,162],[110,198],[102,93],[103,121],[78,155],[40,165]], [[108,85],[104,103],[92,156],[130,165],[110,198],[104,133],[105,161],[72,190],[40,165]]]);
+  const PAR = [[62,93],[62,111],[64,165],[108,165],[108,198],[75,140],[100,158]];
+  an('Sentadilla isométrica en pared', 3000, [PAR, PAR]);
+  an('Rodillas altas', 800, [[U,H,C,[132,112],[128,156],[110,80],[130,62],R,A], [U,H,C,R,A,[80,80],[78,108],[132,112],[128,156]]]);
+  an('Talones al glúteo', 800, [[U,H,C,R,[52,132],[110,80],[130,62],R,A], [U,H,C,R,A,[80,80],[78,108],R,[52,132]]]);
+  an('Burpees', 3600, [de([92,83],[93,111]), [[135,140],[118,148],[75,165],[118,162],[90,196],[130,172],[140,196]], PLA]);
+  an('Plancha con toque de hombro', 2000, [PLA, [...PLA.slice(0,5),[132,158],[143,130]]]);
+  an('Superman', 3000, [[[165,188],[147,192],[92,194],[60,196],[25,196],[172,196],[195,196]], [[166,162],[147,175],[92,194],[58,188],[22,170],[172,166],[196,156]]]);
+  an('Bird dog', 4000, [[[158,142],[135,151],[80,151],[80,196],[35,196],[135,175],[135,198],[80,196],[35,196]], [[158,142],[135,151],[80,151],[40,150],[5,150],[164,148],[192,145],[80,196],[35,196]]]);
+  an('Bicho muerto', 3600, [[[30,188],[47,192],[102,192],[102,147],[145,147],[47,164],[47,136],[102,147],[145,147]], [[30,188],[47,192],[102,192],[145,178],[188,186],[24,184],[5,174],[102,147],[145,147]]]);
+  const HO = [[40,162],[55,172],[105,192],[145,180],[185,168],[30,158],[6,146]];
+  an('Hollow hold', 3000, [HO, HO]);
+  an('V-ups', 2400, [[[30,188],[47,192],[102,192],[145,194],[188,195],[25,192],[4,192]], [[62,132],[72,148],[105,194],[128,160],[150,126],[98,140],[124,134]]]);
+  const BI = (a,b,c,d) => [[50,165],[62,175],[105,192],a,b,[80,156],[52,154],c,d];
+  an('Bicicleta abdominal', 1800, [BI([95,150],[135,160],[148,180],[188,182]), BI([148,180],[188,182],[95,150],[135,160])]);
+  an('Fondos en banco', 2400, [[[86,70],[86,88],[96,142],[140,158],[170,198],[72,114],[70,140]], [[86,98],[86,116],[96,170],[140,160],[170,198],[56,128],[70,140]]]);
+  an('Flexiones inclinadas', 2200, [[[160,76],[143,87],[103,124],[72,155],[40,192],[148,118],[155,150]], [[170,104],[154,115],[109,143],[75,166],[40,192],[130,128],[155,150]]]);
+  an('Pike push-up', 2600, [[[148,152],[135,135],[97,96],[76,145],[55,195],[150,166],[165,198]], [[166,180],[148,164],[104,114],[79,153],[55,195],[132,184],[165,198]]]);
+  an('Peso muerto a una pierna,Peso muerto a una pierna sin peso', 3200, [de([92,83],[93,111]).concat([R,A]), [[152,108],[135,112],[82,116],[86,156],A,[135,140],[135,168],[44,120],[6,124]]], P);
+  EJERCICIOS['Peso muerto a una pierna sin peso'].pesa = false;
+  const OSO = (a,b,c,d) => [[156,135],[140,146],[85,150],a,b,[150,172],[158,198],c,d];
+  an('Paseo de oso', 1400, [OSO([108,178],[75,196],[88,184],[48,196]), OSO([88,184],[48,196],[108,178],[75,196])]);
+  mas('sentadilla', 'Sentadilla Zercher', { goblet: true });
+  mas('zancada', 'Zancada caminando,Zancadas caminando');
+  mas('press', 'Press con base arriba', { pesa: true });
+  mas('pistol', 'Sentadilla a una pierna asistida');
+
   const porId = id => Object.keys(EJERCICIOS).find(n => EJERCICIOS[n].id === id);
 
   const css = document.createElement('style');
@@ -72,11 +188,13 @@
       a.map((v, k) => v + (tipo.pasos[i + 1][j][k] - v) * f));
     let s = linea([[10, 204], [190, 204]], '#444', 3);
     if (tipo.apoyo && !actual.sinApoyo) s += linea([hom, [104, 120], rod], '#777', 7);
-    s += linea([[tob[0] + 22, 200], tob, rod, cad], '#60a5fa', 10) + linea([cad, hom], '#eee', 12) +
+    const p2 = tipo.pasos[i][7] && [7, 8].map(j => tipo.pasos[i][j].map((v, k) => v + (tipo.pasos[i + 1][j][k] - v) * f));
+    if (p2) s += linea([cad, p2[0], p2[1]], '#2f5f99', 9);
+    s += linea([[tob[0] + 22, 200], tob, rod, cad], '#60a5fa', 10) + (tipo.lomo ? '<path fill="none" stroke="#eee" stroke-width="12" stroke-linecap="round" d="M' + cad + ' Q' + [(cad[0] + hom[0]) / 2, hom[1] + tipo.lomo[i] + (tipo.lomo[i + 1] - tipo.lomo[i]) * f] + ' ' + hom + '"/>' : linea([cad, hom], '#eee', 12)) +
       '<circle cx="' + cab[0] + '" cy="' + cab[1] + '" r="12" fill="#eee"/>';
     const brazo = actual.goblet ? [hom, [hom[0] + 8, hom[1] + 29], [hom[0] + 18, hom[1] + 8]] : [hom, cod, man];
     s += linea(brazo, '#f59e0b', 7);
-    if (tipo.pesa || actual.goblet) {
+    if (tipo.pesa || actual.pesa || actual.goblet) {
       const m = brazo[2];
       s += '<circle cx="' + m[0] + '" cy="' + (m[1] + 10) + '" r="10" fill="#ef4444"/>';
     }
@@ -96,17 +214,22 @@
   }
 
   function open(id) {
-    const nombre = porId(id);
+    const soloTexto = id.startsWith('d:');
+    const nombre = soloTexto ? id.slice(2) : porId(id);
     if (!nombre) return;
     cerrar();
+    const desc = typeof DS !== 'undefined' && DS[nombre] || '';
+    $('anm-s').style.display = $('anm-p').style.display = $('anm-v').style.display = soloTexto ? 'none' : '';
+    $('anm-t').textContent = nombre;
+    if (soloTexto) { $('anm-c').innerHTML = '<li>' + desc + '</li>'; $('anm-e').textContent = ''; modal.hidden = false; return; }
     actual = EJERCICIOS[nombre];
     const tipo = TIPOS[actual.tipo];
     fase = 0; parado = false; lento = false;
     $('anm-t').textContent = nombre;
     $('anm-p').textContent = 'Pausa';
     $('anm-v').textContent = 'Lento';
-    $('anm-c').innerHTML = tipo.consejos.map(c => '<li>' + c + '</li>').join('');
-    $('anm-e').textContent = 'Evita: ' + tipo.error;
+    $('anm-c').innerHTML = (tipo.consejos.length ? tipo.consejos : [desc]).map(c => '<li>' + c + '</li>').join('');
+    $('anm-e').textContent = tipo.error ? 'Evita: ' + tipo.error : '';
     modal.hidden = false;
     antes = performance.now();
     raf = requestAnimationFrame(ciclo);
@@ -118,10 +241,12 @@
   $('anm-v').onclick = () => { lento = !lento; $('anm-v').textContent = lento ? 'Normal' : 'Lento'; };
 
   window.Anim = {
+    lista: () => Object.keys(EJERCICIOS),
     open,
     button(nombre) {
       const e = EJERCICIOS[nombre];
-      return e ? '<button class="anm-b" onclick="Anim.open(\'' + e.id + '\')">Ver animación y técnica</button>' : '';
+      return e ? '<button class="anm-b" onclick="Anim.open(\'' + e.id + '\')">Ver animación y técnica</button>' :
+        '<button class="anm-b" onclick="Anim.open(\'d:' + nombre + '\')">Ver técnica</button>';
     }
   };
 
@@ -138,8 +263,8 @@
     vista.id = 'anm-r';
     vista.setAttribute('viewBox', '0 0 200 215');
     ring.before(vista);
-    css.textContent += '#run #anm-r{display:none;width:100%;height:23dvh;flex-shrink:0}#run.work.anim #anm-r{display:block}' +
-      '#run.work.anim #ring{width:min(200px,23dvh);height:min(200px,23dvh)}#run.work.anim #t{font-size:min(64px,8dvh)}';
+    css.textContent += '#run #anm-r{display:none;width:100%;height:18dvh;flex-shrink:0}#run.work.anim #anm-r{display:block}' +
+      '#run.work.anim #ring{width:min(180px,20dvh);height:min(180px,20dvh)}#run.work.anim #t{font-size:min(64px,8dvh)}';
     let ex, f = 0, prev = 0, id = 0;
     const paso = ahora => {
       if (!ex || run.style.display === 'none') { id = 0; return; }
