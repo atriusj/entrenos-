@@ -1,4 +1,6 @@
-<!doctype html><html lang="es"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>
+<!doctype html><html lang="es"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="animaciones.js" defer></script>
+<style>
 body{font-family:system-ui,sans-serif;background:#111;color:#eee;max-width:480px;margin:auto;padding:14px}
 h2{text-align:center}
 .card{background:#1e1e1e;border-radius:14px;padding:12px;margin:10px 0}
@@ -72,7 +74,7 @@ function prog(){let now=Date.now(),wk=H.filter(h=>h.d&&now-h.d<6048e5),min=a=>Ma
 function showH(){prog();hist.innerHTML=H.slice().reverse().map(h=>`<div class=card><b>${h.f}</b> - ${fmt(h.t)}<br>${h.r} series<br><span class=g>${h.e.join(', ')}</span></div>`).join('')||'<div class=g>Aún no hay entrenamientos.</div>'}
 function clr(){if(confirm('¿Borrar todo el historial?')){H=[];localStorage.hist4='[]';showH()}}
 S.w=S.w||{};const kg=n=>S.w[n]||S.kg||0;KG.value=S.kg||'';R.value=S.r;D.value=S.d;Q.value=S.e.length?S.e[0][2]:15;
-function draw(){list.innerHTML=S.e.map((e,i)=>`<div class=card style="border-left:10px solid ${hue(e[0])}"><button class=x onclick="S.e.splice(${i},1);save();draw()">x</button><select onchange="S.e[${i}][0]=this.value;save();draw()">${opts(e[0])}</select><div class=g>${gtxt(e[0])}</div><div class=g>${DS[e[0]]||''}</div><div style="text-align:center">${body(G[e[0]]||'')}</div>${K.includes(e[0])?`Peso <input type=number inputmode=decimal value="${kg(e[0])||''}" onchange="S.w[S.e[${i}][0]]=+this.value;save()"> kg<br><br>`:''}Trabajo <input type=number value="${e[1]}" onchange="S.e[${i}][1]=+this.value;save()"> s &nbsp; Descanso <input type=number value="${e[2]}" onchange="S.e[${i}][2]=+this.value;save()"> s<br><a target=_blank href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(e[0]+' ejercicio gif')}">Ver cómo se hace</a></div>`).join('')}
+function draw(){list.innerHTML=S.e.map((e,i)=>`<div class=card style="border-left:10px solid ${hue(e[0])}"><button class=x onclick="S.e.splice(${i},1);save();draw()">x</button><select onchange="S.e[${i}][0]=this.value;save();draw()">${opts(e[0])}</select><div class=g>${gtxt(e[0])}</div><div class=g>${DS[e[0]]||''}</div><div style="text-align:center">${body(G[e[0]]||'')}</div>${K.includes(e[0])?`Peso <input type=number inputmode=decimal value="${kg(e[0])||''}" onchange="S.w[S.e[${i}][0]]=+this.value;save()"> kg<br><br>`:''}Trabajo <input type=number value="${e[1]}" onchange="S.e[${i}][1]=+this.value;save()"> s &nbsp; Descanso <input type=number value="${e[2]}" onchange="S.e[${i}][2]=+this.value;save()"> s<br><a target=_blank href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(e[0]+' ejercicio gif')}">Ver cómo se hace</a>${window.Anim?Anim.button(e[0]):''}</div>`).join('')}
 function fill(){let p=[...new Set(T.value=='Kettlebell'?K:T.value=='Cuerpo'?B:K.concat(B))];p.sort(()=>Math.random()-.5);let n=Math.min(+N.value||1,p.length),ch=[],un=new Set('PCEHBN');while(ch.length<n){let best=-1,c=[];for(const x of p){if(ch.includes(x))continue;let sc=[...G[x]].filter(g=>un.has(g)).length;if(sc>best){best=sc;c=[x]}else if(sc==best)c.push(x)}let x=c[Math.floor(Math.random()*c.length)];ch.push(x);[...G[x]].forEach(g=>un.delete(g))}ch.sort(()=>Math.random()-.5);S.e=ch.map(x=>[x,+W.value,+Q.value]);draw();save()}
 function setW(){S.e.forEach(e=>e[1]=+W.value);save();draw()}
 function setQ(){S.e.forEach(e=>e[2]=+Q.value);save();draw()}
@@ -168,5 +170,5 @@ nx0.onclick=()=>{pz=0;pb.textContent='Pausa';sk=1;skx=1};
 pr0.onclick=()=>{if(s.textContent=='Prepárate'||s.textContent=='Descanso entre series')return;pz=0;pb.textContent='Pausa';pv=1;sk=1};
 run.onclick=ev=>{if(!ev.target.closest('button')&&stp.textContent!='Cerrar')tp()};
 new MutationObserver(()=>{[pr0,pp,nx0].forEach(b=>b.style.display=stp.textContent=='Cerrar'?'none':'')}).observe(stp,{childList:true});
-new MutationObserver(()=>{const f=/^0:0[1-3]$/.test(t.textContent);t.style.color=f?'#facc15':'';ring.style.setProperty('--c',f?'#facc15':'#fff');if(f&&t.animate)t.animate([{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:600})}).observe(t,{childList:true});
+new MutationObserver(()=>{const f=/^0:0[1-3]$/.test(t.textContent);t.style.color=f?'#facc15':'';ring.style.setProperty('--c',f?'#facc15':'#fff');}).observe(t,{childList:true});
 </script>
