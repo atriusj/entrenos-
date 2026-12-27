@@ -63,7 +63,7 @@
   const linea = (p, color, ancho) => '<polyline fill="none" stroke="' + color + '" stroke-width="' + ancho +
     '" stroke-linecap="round" stroke-linejoin="round" points="' + p.map(q => q.join(',')).join(' ') + '"/>';
 
-  function pintar() {
+  function pintar(svg, actual, fase) {
     const tipo = TIPOS[actual.tipo], n = tipo.pasos.length - 1;
     // Ida y vuelta con aceleración suave
     const x = (1 - Math.cos(fase * 2 * Math.PI)) / 2 * n;
@@ -80,13 +80,13 @@
       const m = brazo[2];
       s += '<circle cx="' + m[0] + '" cy="' + (m[1] + 10) + '" r="10" fill="#ef4444"/>';
     }
-    $('anm-s').innerHTML = s;
+    svg.innerHTML = s;
   }
 
   function ciclo(ahora) {
     if (!parado) fase = (fase + Math.min(ahora - antes, 100) / (TIPOS[actual.tipo].dur * (lento ? 2 : 1))) % 1;
     antes = ahora;
-    pintar();
+    pintar($('anm-s'), actual, fase);
     raf = requestAnimationFrame(ciclo);
   }
 
@@ -130,6 +130,32 @@
   if (t) new MutationObserver(() => {
     if (/^0:0[1-3]$/.test(t.textContent) && t.animate) t.animate([{ transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 600 });
   }).observe(t, { childList: true });
+
+  // Animación en la pantalla de entrenamiento (solo durante el trabajo)
+  const run = $('run'), ph = $('ph'), ring = $('ring') || t;
+  if (run && ph && ring) {
+    const vista = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    vista.id = 'anm-r';
+    vista.setAttribute('viewBox', '0 0 200 215');
+    ring.before(vista);
+    css.textContent += '#run #anm-r{display:none;width:100%;height:23dvh;flex-shrink:0}#run.work.anim #anm-r{display:block}' +
+      '#run.work.anim #ring{width:min(200px,23dvh);height:min(200px,23dvh)}#run.work.anim #t{font-size:min(64px,8dvh)}';
+    let ex, f = 0, prev = 0, id = 0;
+    const paso = ahora => {
+      if (!ex || run.style.display === 'none') { id = 0; return; }
+      if (!run.classList.contains('pz')) f = (f + Math.min(ahora - prev, 100) / TIPOS[ex.tipo].dur) % 1;
+      prev = ahora;
+      pintar(vista, ex, f);
+      id = requestAnimationFrame(paso);
+    };
+    new MutationObserver(() => {
+      const nuevo = ph.textContent.startsWith('TRABAJO') ? EJERCICIOS[$('s').textContent] : null;
+      if (nuevo !== ex) f = 0;
+      ex = nuevo;
+      run.classList.toggle('anim', !!ex);
+      if (ex && !id) { prev = performance.now(); id = requestAnimationFrame(paso); }
+    }).observe(ph, { childList: true });
+  }
 
   // La app ya pintó las tarjetas antes de cargar este archivo: se repintan con el botón
   if (typeof window.draw === 'function') window.draw();
