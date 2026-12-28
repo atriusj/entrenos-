@@ -182,8 +182,8 @@
     EJERCICIOS[nombre] = { id: 'yoga-' + M.length, tipo: k };
   };
   // Ashtanga, primera serie (posturas principales)
-  Y('Surya Namaskar A', [MO,UP,FW,CH,UD,PERRO,FW,UP,MO], 'Saludo al sol A: enlaza cada movimiento con una respiración.', 150);
-  Y('Surya Namaskar B', [MO,UT,FW,CH,UD,PERRO,G1,CH,UD,PERRO,FW,UT,MO], 'Saludo al sol B: añade silla y guerrero.', 180);
+  Y('Surya Namaskar A', [MO,UP,FW,CH,UD,PERRO,FW,UP,MO], 'Saludo al sol A: enlaza cada movimiento con una respiración.', 120);
+  Y('Surya Namaskar B', [MO,UT,FW,CH,UD,PERRO,G1,CH,UD,PERRO,FW,UT,MO], 'Saludo al sol B: añade silla y guerrero.', 150);
   Y('Padangusthasana', [FW], 'Flexión de pie sujetando los dedos gordos; rodillas suaves.');
   Y('Padahastasana', [FW], 'Flexión de pie con las manos bajo los pies.');
   Y('Utthita Trikonasana', null, 'Triángulo: piernas abiertas, una mano a la espinilla y la otra al cielo.', 60, true);
@@ -209,7 +209,7 @@
   Y('Matsyasana', [[[40,196],[56,178],[103,194],[145,195],[188,197],[58,196],[86,196]]], 'Pez: abre el pecho con apoyo en los codos.', 30);
   Y('Sirsasana', [[[100,186],[100,162],[100,108],[100,64],[100,22],[122,196],[98,198]]], 'Postura sobre la cabeza: solo si la dominas, con profesor.', 60);
   Y('Padmasana', [LOTO([98,170],[122,184])], 'Loto o piernas cruzadas; respira tranquilo.', 60);
-  Y('Savasana', [[[30,190],[48,193],[103,195],[145,196],[188,197],[75,197],[102,198]]], 'Relajación tumbado boca arriba.', 300);
+  Y('Savasana', [[[30,190],[48,193],[103,195],[145,196],[188,197],[75,197],[102,198]]], 'Relajación tumbado boca arriba.', 180);
   const nAsh = yoga.length;
   // Kundalini
   Y('Flexión de columna sentado', [LOTO([104,166],[124,188]), LOTO([98,166],[122,188])], 'Inhala sacando el pecho y exhala redondeando.', 90);
@@ -228,7 +228,7 @@
     card.className = 'card'; card.dataset.tab = 1; card.style.display = 'none';
     card.innerHTML = '<b>Yoga</b>';
     [['Ashtanga · primera serie (resumida)', yoga.slice(0, nAsh)],
-     ['Kundalini · sesión suave', yoga.slice(nAsh).concat([['Savasana', 300]])]].forEach(([titulo, lista]) => {
+     ['Kundalini · sesión suave', yoga.slice(nAsh).map(([n, seg]) => [n, seg * 1.5]).concat([['Savasana', 300]])]].forEach(([titulo, lista]) => {
       const b = document.createElement('button');
       b.textContent = titulo;
       b.style.cssText = 'display:block;width:100%;margin-top:8px;text-align:left';
@@ -239,6 +239,36 @@
       card.append(b);
     });
     pc.before(card);
+  }
+
+  // Grupos propios de yoga en el desplegable de cada ejercicio
+  const grupos = [['Yoga · Ashtanga', yoga.slice(0, nAsh)], ['Yoga · Kundalini', yoga.slice(nAsh)]];
+  const agrupar = () => document.querySelectorAll('#list select').forEach(sel => {
+    if (sel.dataset.yoga) return;
+    sel.dataset.yoga = 1;
+    const valor = sel.value;
+    grupos.forEach(([titulo, lista]) => {
+      const g = document.createElement('optgroup');
+      g.label = titulo;
+      lista.forEach(([n]) => { const o = [...sel.options].find(x => x.value === n); if (o) g.append(o); });
+      sel.append(g);
+    });
+    sel.value = valor;
+  });
+  const lista = document.getElementById('list');
+  if (lista) new MutationObserver(agrupar).observe(lista, { childList: true, subtree: true });
+
+  // Yoga en «Rellenar al azar»
+  const tipoSel = document.getElementById('T'), rellenar = window.fill;
+  if (tipoSel && rellenar) {
+    tipoSel.add(new Option('Yoga'));
+    window.fill = () => {
+      if (tipoSel.value !== 'Yoga') return rellenar();
+      const n = Math.max(1, +document.getElementById('N').value || 6);
+      S.r = 1; S.d = 0; R.value = 1; D.value = 0;
+      S.e = yoga.slice().sort(() => Math.random() - 0.5).slice(0, n).map(([nombre]) => [nombre, 60, 5]);
+      draw(); save();
+    };
   }
 
   const porId = id => Object.keys(EJERCICIOS).find(n => EJERCICIOS[n].id === id);
