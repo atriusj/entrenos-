@@ -157,6 +157,90 @@
   mas('press', 'Press con base arriba', { pesa: true });
   mas('pistol', 'Sentadilla a una pierna asistida');
 
+  // ---- Yoga ----
+  const MO = de([92,83],[93,111]), UP = de([96,27],[99,2]);
+  const FW = [[116,174],[108,160],[82,112],[90,155],A,[108,178],[106,196]];
+  const CH = [[166,166],[150,172],[100,178],[65,186],[30,192],[128,166],[148,196]];
+  const UD = [[158,122],[144,142],[100,188],[65,193],[30,196],[146,171],[156,198]];
+  const UT = [[108,60],[103,78],[72,132],[112,158],A,[110,52],[118,26]];
+  const G1 = [[103,52],[101,70],[99,125],[135,155],[135,198],[103,42],[105,14]];
+  const SE = (cab, hom, cod, man) => [cab,hom,[80,192],[125,194],[170,196],cod,man];
+  const PAS = SE([134,172],[120,175],[146,188],[170,192]);
+  const LOTO = (e, m) => [[90,126],[90,139],[90,193],[130,190],[96,197],e,m];
+  const HAL = [[35,188],[55,192],[62,138],[30,152],[6,195],[80,196],[105,197]];
+  const NAV = [[55,130],[65,142],[92,192],[125,165],[160,138],[95,150],[122,150]];
+  const TAD = [[40,162],[55,172],[105,192],[145,180],[185,168],[30,158],[6,146]];
+  const yoga = [];
+  // [nombre, pasos (null = solo técnica), descripción, segundos, por lados]
+  const Y = (nombre, pasos, desc, seg = 40, lados = false) => {
+    nm([nombre + '|N||' + desc]); M.push(nombre); if (lados) LADOS.push(nombre);
+    yoga.push([nombre, seg]);
+    if (!pasos) return;
+    const k = 'y' + M.length;
+    if (pasos.length === 1) pasos = [pasos[0], pasos[0].map((q, i) => i < 2 ? [q[0], q[1] - 3] : q)];
+    TIPOS[k] = { dur: pasos.length > 2 ? pasos.length * 1400 : 5000, lineal: pasos.length > 2, pasos, consejos: [], error: '' };
+    EJERCICIOS[nombre] = { id: 'yoga-' + M.length, tipo: k };
+  };
+  // Ashtanga, primera serie (posturas principales)
+  Y('Surya Namaskar A', [MO,UP,FW,CH,UD,PERRO,FW,UP,MO], 'Saludo al sol A: enlaza cada movimiento con una respiración.', 150);
+  Y('Surya Namaskar B', [MO,UT,FW,CH,UD,PERRO,G1,CH,UD,PERRO,FW,UT,MO], 'Saludo al sol B: añade silla y guerrero.', 180);
+  Y('Padangusthasana', [FW], 'Flexión de pie sujetando los dedos gordos; rodillas suaves.');
+  Y('Padahastasana', [FW], 'Flexión de pie con las manos bajo los pies.');
+  Y('Utthita Trikonasana', null, 'Triángulo: piernas abiertas, una mano a la espinilla y la otra al cielo.', 60, true);
+  Y('Utthita Parsvakonasana', null, 'Ángulo lateral: rodilla flexionada y brazo alargado sobre la oreja.', 60, true);
+  Y('Prasarita Padottanasana', [FW], 'Piernas muy abiertas y torso hacia el suelo.');
+  Y('Parsvottanasana', [FW.concat([[70,155],[52,196]])], 'Una pierna delante y torso sobre ella, caderas alineadas.', 60, true);
+  Y('Utkatasana', [UT], 'Silla: cadera atrás y brazos arriba.', 30);
+  Y('Virabhadrasana A', [G1.concat([[68,162],[40,198]])], 'Guerrero I: rodilla delantera sobre el tobillo, brazos arriba.', 60, true);
+  Y('Virabhadrasana B', [[[99,58],[99,75],[99,128],[135,155],[135,198],[128,76],[156,76],[68,164],[40,198]]], 'Guerrero II: brazos en cruz y mirada al frente.', 60, true);
+  Y('Dandasana', [SE([80,126],[80,139],[82,167],[86,196])], 'Sentado con piernas rectas y espalda larga.', 30);
+  Y('Paschimottanasana', [PAS], 'Flexión sentada: alarga la espalda antes de bajar.', 60);
+  Y('Purvottanasana', [[[40,126],[58,136],[105,155],[140,175],[176,196],[58,166],[58,198]]], 'Plancha invertida: cadera arriba y pecho abierto.', 30);
+  Y('Janu Sirsasana', [PAS.concat([[115,187],[92,196]])], 'Una pierna doblada y flexión sobre la estirada.', 60, true);
+  Y('Marichyasana', [PAS.concat([[100,155],[112,196]])], 'Una rodilla arriba; flexión o torsión sin forzar.', 60, true);
+  Y('Navasana', [NAV], 'Barco: equilibrio sobre los isquiones, pecho alto.', 60);
+  Y('Kurmasana', [[[138,188],[120,186],[80,192],[122,178],[170,196],[145,196],[176,197]]], 'Tortuga: avanzada; no la fuerces.', 30);
+  Y('Baddha Konasana', null, 'Plantas de los pies juntas y rodillas hacia los lados.', 60);
+  Y('Upavistha Konasana', null, 'Sentado con piernas abiertas, inclina el torso.', 45);
+  Y('Setu Bandhasana', [TUM([98,162],[140,153])], 'Puente: empuja con los pies y eleva la cadera.', 30);
+  Y('Urdhva Dhanurasana', [[[72,182],[74,164],[106,130],[140,158],[142,198],[60,180],[52,198]]], 'Rueda: avanzada; calienta bien hombros y espalda.', 30);
+  Y('Sarvangasana', [[[35,188],[55,192],[62,138],[62,95],[62,52],[78,196],[62,166]]], 'Vela: peso en hombros, no en el cuello. Aprende con profesor.', 60);
+  Y('Halasana', [HAL], 'Arado: no gires el cuello.', 40);
+  Y('Matsyasana', [[[40,196],[56,178],[103,194],[145,195],[188,197],[58,196],[86,196]]], 'Pez: abre el pecho con apoyo en los codos.', 30);
+  Y('Sirsasana', [[[100,186],[100,162],[100,108],[100,64],[100,22],[122,196],[98,198]]], 'Postura sobre la cabeza: solo si la dominas, con profesor.', 60);
+  Y('Padmasana', [LOTO([98,170],[122,184])], 'Loto o piernas cruzadas; respira tranquilo.', 60);
+  Y('Savasana', [[[30,190],[48,193],[103,195],[145,196],[188,197],[75,197],[102,198]]], 'Relajación tumbado boca arriba.', 300);
+  const nAsh = yoga.length;
+  // Kundalini
+  Y('Flexión de columna sentado', [LOTO([104,166],[124,188]), LOTO([98,166],[122,188])], 'Inhala sacando el pecho y exhala redondeando.', 90);
+  TIPOS['y' + M.length].lomo = [-14, 14];
+  Y('Molino sufí', null, 'Sentado, dibuja círculos con el torso en ambos sentidos.', 90);
+  Y('Ego eradicator', [LOTO([108,116],[122,90])], 'Brazos en V y pulgares arriba, con respiración suave.', 60);
+  Y('Respiración de fuego', [LOTO([98,170],[122,184])], 'Exhalaciones rápidas por la nariz. Evítala en embarazo o si te mareas.', 60);
+  Y('Rana', [[[136,142],[120,150],[76,166],[118,162],[92,196],[130,174],[140,196]], FW], 'Desde cuclillas, sube la cadera y vuelve a bajar.', 60);
+  Y('Postura de estiramiento', [TAD], 'Tumbado, eleva cabeza y talones unos centímetros.', 45);
+  Y('Estiramiento del nervio vital', [SE([80,126],[80,139],[104,162],[126,178]), PAS], 'Flexión sentada: baja al exhalar y sube al inhalar.', 90);
+  Y('Arco', [[[172,150],[156,162],[102,194],[60,180],[76,154],[116,158],[82,154]]], 'Boca abajo, sujeta los tobillos y abre el pecho.', 45);
+  Y('Sat Kriya', [[[112,115],[110,129],[100,182],[140,196],[95,197],[113,101],[115,74]]], 'Sentado sobre los talones, brazos arriba y ritmo constante.', 180);
+
+  if (typeof pc !== 'undefined') {
+    const card = document.createElement('div');
+    card.className = 'card'; card.dataset.tab = 1; card.style.display = 'none';
+    card.innerHTML = '<b>Yoga</b>';
+    [['Ashtanga · primera serie (resumida)', yoga.slice(0, nAsh)],
+     ['Kundalini · sesión suave', yoga.slice(nAsh).concat([['Savasana', 300]])]].forEach(([titulo, lista]) => {
+      const b = document.createElement('button');
+      b.textContent = titulo;
+      b.style.cssText = 'display:block;width:100%;margin-top:8px;text-align:left';
+      b.onclick = () => {
+        S.r = 1; S.d = 0; S.e = lista.map(([n, seg]) => [n, seg, 5]);
+        R.value = 1; D.value = 0; Q.value = 5; draw(); save(); tab(0);
+      };
+      card.append(b);
+    });
+    pc.before(card);
+  }
+
   const porId = id => Object.keys(EJERCICIOS).find(n => EJERCICIOS[n].id === id);
 
   const css = document.createElement('style');
@@ -182,7 +266,7 @@
   function pintar(svg, actual, fase) {
     const tipo = TIPOS[actual.tipo], n = tipo.pasos.length - 1;
     // Ida y vuelta con aceleración suave
-    const x = (1 - Math.cos(fase * 2 * Math.PI)) / 2 * n;
+    const x = tipo.lineal ? fase * n : (1 - Math.cos(fase * 2 * Math.PI)) / 2 * n;
     const i = Math.min(Math.floor(x), n - 1), f = x - i;
     const [cab, hom, cad, rod, tob, cod, man] = tipo.pasos[i].map((a, j) =>
       a.map((v, k) => v + (tipo.pasos[i + 1][j][k] - v) * f));
@@ -190,7 +274,7 @@
     if (tipo.apoyo && !actual.sinApoyo) s += linea([hom, [104, 120], rod], '#777', 7);
     const p2 = tipo.pasos[i][7] && [7, 8].map(j => tipo.pasos[i][j].map((v, k) => v + (tipo.pasos[i + 1][j][k] - v) * f));
     if (p2) s += linea([cad, p2[0], p2[1]], '#2f5f99', 9);
-    s += linea([[tob[0] + 22, 200], tob, rod, cad], '#60a5fa', 10) + (tipo.lomo ? '<path fill="none" stroke="#eee" stroke-width="12" stroke-linecap="round" d="M' + cad + ' Q' + [(cad[0] + hom[0]) / 2, hom[1] + tipo.lomo[i] + (tipo.lomo[i + 1] - tipo.lomo[i]) * f] + ' ' + hom + '"/>' : linea([cad, hom], '#eee', 12)) +
+    s += linea([tob[1] > 185 ? [tob[0] + 22, 200] : [tob[0] + 10, tob[1]], tob, rod, cad], '#60a5fa', 10) + (tipo.lomo ? '<path fill="none" stroke="#eee" stroke-width="12" stroke-linecap="round" d="M' + cad + ' Q' + [(cad[0] + hom[0]) / 2, hom[1] + tipo.lomo[i] + (tipo.lomo[i + 1] - tipo.lomo[i]) * f] + ' ' + hom + '"/>' : linea([cad, hom], '#eee', 12)) +
       '<circle cx="' + cab[0] + '" cy="' + cab[1] + '" r="12" fill="#eee"/>';
     const brazo = actual.goblet ? [hom, [hom[0] + 8, hom[1] + 29], [hom[0] + 18, hom[1] + 8]] : [hom, cod, man];
     s += linea(brazo, '#f59e0b', 7);
@@ -202,7 +286,7 @@
   }
 
   function ciclo(ahora) {
-    if (!parado) fase = (fase + Math.min(ahora - antes, 100) / (TIPOS[actual.tipo].dur * (lento ? 2 : 1))) % 1;
+    if (!parado) fase = (fase + Math.max(0, Math.min(ahora - antes, 100)) / (TIPOS[actual.tipo].dur * (lento ? 2 : 1))) % 1;
     antes = ahora;
     pintar($('anm-s'), actual, fase);
     raf = requestAnimationFrame(ciclo);
@@ -268,7 +352,7 @@
     let ex, f = 0, prev = 0, id = 0;
     const paso = ahora => {
       if (!ex || run.style.display === 'none') { id = 0; return; }
-      if (!run.classList.contains('pz')) f = (f + Math.min(ahora - prev, 100) / TIPOS[ex.tipo].dur) % 1;
+      if (!run.classList.contains('pz')) f = (f + Math.max(0, Math.min(ahora - prev, 100)) / TIPOS[ex.tipo].dur) % 1;
       prev = ahora;
       pintar(vista, ex, f);
       id = requestAnimationFrame(paso);
