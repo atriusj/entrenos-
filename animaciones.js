@@ -258,12 +258,25 @@
   const lista = document.getElementById('list');
   if (lista) new MutationObserver(agrupar).observe(lista, { childList: true, subtree: true });
 
+  // Al salir del yoga se recuperan series, descansos y tiempos de entrenamiento
+  const esYoga = () => S.e.some(e => yoga.some(y => y[0] === e[0]));
+  const ajustes = () => {
+    S.r = 3; S.d = 60;
+    [['R', 3], ['D', 60], ['W', 40], ['Q', 15]].forEach(([id, v]) => { const c = document.getElementById(id); if (c) c.value = v; });
+  };
+  // La pantalla Entrenar no arranca con yoga: rutina sencilla de cuerpo completo
+  if (!S.e.length || esYoga()) {
+    ajustes();
+    S.e = ['Goblet squat', 'Flexiones', 'Remo a un brazo', 'Swing a dos manos', 'Plancha'].map(n => [n, 40, 15]);
+    save();
+  }
+
   // Yoga en «Rellenar al azar»
   const tipoSel = document.getElementById('T'), rellenar = window.fill;
   if (tipoSel && rellenar) {
     tipoSel.add(new Option('Yoga'));
     window.fill = () => {
-      if (tipoSel.value !== 'Yoga') return rellenar();
+      if (tipoSel.value !== 'Yoga') { if (esYoga()) ajustes(); return rellenar(); }
       const n = Math.max(1, +document.getElementById('N').value || 6);
       S.r = 1; S.d = 0; R.value = 1; D.value = 0;
       S.e = yoga.slice().sort(() => Math.random() - 0.5).slice(0, n).map(([nombre]) => [nombre, 60, 5]);
