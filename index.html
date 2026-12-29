@@ -48,6 +48,8 @@ nav button.on{background:#3b82f6}
 .seg button{flex:1;background:#333}
 .seg button.on-time{background:#3b82f6}
 .check{display:flex;align-items:center;gap:10px;font-size:16px;padding:10px 0}
+.checkmini{display:flex;align-items:center;gap:5px;font-size:14px;color:#aeaeb2;padding:8px 2px}
+.checkmini input{width:24px;height:24px;accent-color:#30d158}
 .check input{width:26px;height:26px;accent-color:#30d158}
 .step{display:flex;align-items:center;gap:6px;margin-top:4px}
 .step button{width:44px;height:44px;border-radius:12px;font-size:22px;background:#2c2c2e;padding:0}
@@ -122,7 +124,7 @@ textarea{width:100%;background:#2a2a2a;color:#eee;border:1px solid #444;border-r
 </style>
 </head>
 <body>
-<h2>Entrenador</h2>
+<h2>Entrenador <small style="font-size:12px;color:#8e8e93">v6</small></h2>
 <nav>
   <button id="tab0" onclick="tab(0)">Entrenar</button>
   <button id="tab1" onclick="tab(1)">Rutinas</button>
@@ -288,6 +290,8 @@ function draw() {
   $('list').innerHTML = S.e.map((e,i) => `
   <details class="card ex" style="border-left-color:${hue(e[0])}" ${abiertas.has(i)?'open':''} ontoggle="this.open?abiertas.add(${i}):abiertas.delete(${i})">
     <summary><span>${esc(e[0])}<small>${e[3] ? e[3]+' reps' : e[1]+' s'} / ${e[2]} s descanso${K.includes(e[0])&&kg(e[0])?' · '+kg(e[0])+' kg':''}</small></span>
+      <label class="checkmini" onclick="event.stopPropagation()"><input type="checkbox" ${e[3]?'checked':''}
+        onchange="S.e[${i}][3]=this.checked?(S.e[${i}][3]||12):0;save();draw()"> reps</label>
       <button class="x" onclick="event.preventDefault();S.e.splice(${i},1);save();draw()">✕</button></summary>
     <select onchange="S.e[${i}][0]=this.value;save();draw()">${opts(e[0])}</select>
     <div class="g">${gtxt(e[0])}</div><div class="g">${esc(DS[e[0]]||'')}</div>
@@ -700,7 +704,13 @@ $('Q').value = S.e.length ? S.e[0][2] : 15;
 $('W').value = S.e.length ? S.e[0][1] : 40;
 $('VZ').checked = localStorage.voz !== '0';
 draw(); showF(); showH(); tab(0);
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').then(r => r.update()).catch(() => {});
+  let recargado = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!recargado && !run.activo) { recargado = true; location.reload(); }
+  });
+}
 </script>
 </body>
 </html>
