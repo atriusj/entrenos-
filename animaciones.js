@@ -412,3 +412,6 @@
   // La app ya pintó las tarjetas antes de cargar este archivo: se repintan con el botón
   if (typeof window.draw === 'function') window.draw();
 })();
+
+// Uso sin conexión
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
