@@ -1,4 +1,5 @@
 <!doctype html><html lang="es"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Entrenador</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111111"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Entrenador"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
 <script src="animaciones.js" defer></script>
 <style>
 body{font-family:system-ui,sans-serif;background:#111;color:#eee;max-width:480px;margin:auto;padding:14px}
@@ -43,7 +44,7 @@ a{color:#60a5fa;display:inline-block;margin-top:8px}
 <h2>Entrenador</h2>
 <button class=go style="margin:0 0 6px" onclick=go()>Empezar</button>
 <div class=card>Series <input id=R type=number onchange=save()> Descanso entre series (s) <input id=D type=number onchange=save()><br><br>Descanso entre ejercicios (s) <input id=Q type=number value=15 onchange=setQ()><br><br>Tiempo de ejercicio (s) <input id=W type=number value=40 onchange=setW()><br><br>Peso kettlebell (kg) <input id=KG type=number inputmode=decimal onchange="S.kg=+this.value;S.w={};save();draw()"><br><br><label><input type=checkbox id=VZ onchange="localStorage.voz=this.checked?1:0"> Voz (puede pausar la música)</label></div>
-<div class=card>Ejercicios <input id=N type=number value=6> <select id=T><option>Mixto<option>Kettlebell<option>Cuerpo</select> <button onclick=fill()>Rellenar al azar</button></div>
+<div class=card>Ejercicios <input id=N type=number value=6> <select id=T><option>Mixto<option>Kettlebell<option>Cuerpo</select> <button onclick=fill()>Rellenar al azar</button><br><br>Tiempo objetivo (min) <input id=OBJ type=number value=20> Intensidad <select id=INT style="width:auto;margin:0"><option>Suave<option selected>Media<option>Fuerte</select> <button onclick=generar()>Generar sesión</button><div class=g id=genInfo></div></div>
 <div class=card><b>Rutinas favoritas</b><br><br><input id=FN placeholder="Nombre de la rutina"> <button onclick=addF()>Guardar</button><div id=favs></div></div>
 <div id=list></div>
 <button onclick=add()>+ Ejercicio</button>
@@ -217,4 +218,47 @@ async function countReps(e,r,j){
   window._repsLog=window._repsLog||[];window._repsLog.push(repHechas);
   if(sk&&!pv){/* reps: no sumar tiempo restante */}sk=0;
 }
+
+// --- Generador por tiempo objetivo e intensidad ---
+function generar(){
+  const presets={Suave:[30,30,60],Media:[40,20,60],Fuerte:[45,15,45]};
+  const [trabajo,descanso,entreSeries]=presets[INT.value]||presets.Media;
+  const objetivo=Math.max(5,+OBJ.value||20)*60;
+  let series=3, n=Math.round((objetivo-(series-1)*entreSeries)/(series*(trabajo+descanso)));
+  n=Math.max(3,Math.min(10,n));
+  R.value=series;D.value=entreSeries;W.value=trabajo;Q.value=descanso;N.value=n;
+  fill();
+  genInfo.textContent='Sesión '+INT.value.toLowerCase()+' de unos '+Math.round(total()/60)+' min: '+n+' ejercicios × '+series+' series de '+trabajo+'/'+descanso+' s.';
+}
+// --- Calendario, racha y objetivo semanal ---
+const calDiv=document.createElement('div');calDiv.className='card';calDiv.dataset.tab=2;calDiv.style.display='none';
+document.body.insertBefore(calDiv,document.getElementById('run'));
+function calendario(){
+  const hoy=new Date();hoy.setHours(0,0,0,0);
+  const dias=new Set(H.filter(h=>h.d).map(h=>{const x=new Date(h.d);x.setHours(0,0,0,0);return x.getTime()}));
+  let racha=0, cursor=new Date(hoy);
+  if(!dias.has(cursor.getTime()))cursor.setDate(cursor.getDate()-1);
+  while(dias.has(cursor.getTime())){racha++;cursor.setDate(cursor.getDate()-1)}
+  const meta=Math.max(1,+localStorage.metaSem||3);
+  const lunes=new Date(hoy);lunes.setDate(hoy.getDate()-((hoy.getDay()+6)%7));
+  const estaSemana=H.filter(h=>h.d&&h.d>=lunes.getTime()).length;
+  const primero=new Date(hoy.getFullYear(),hoy.getMonth(),1);
+  const huecos=(primero.getDay()+6)%7, totalDias=new Date(hoy.getFullYear(),hoy.getMonth()+1,0).getDate();
+  let celdas='LMXJVSD'.split('').map(x=>'<div style="color:#888;font-size:12px">'+x+'</div>').join('');
+  for(let i=0;i<huecos;i++)celdas+='<div></div>';
+  for(let dia=1;dia<=totalDias;dia++){
+    const f=new Date(hoy.getFullYear(),hoy.getMonth(),dia), hecho=dias.has(f.getTime()), esHoy=f.getTime()==hoy.getTime();
+    celdas+='<div style="padding:7px 0;border-radius:50%;'+(hecho?'background:#30d158;color:#000;font-weight:700;':'color:#aaa;')+(esHoy?'outline:2px solid #fff;':'')+'">'+dia+'</div>';
+  }
+  calDiv.innerHTML='<b>'+hoy.toLocaleDateString('es-ES',{month:'long',year:'numeric'})+'</b>'+
+   '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-top:10px">'+celdas+'</div>'+
+   '<div style="margin-top:12px">🔥 Racha: <b>'+racha+'</b> '+(racha==1?'día':'días')+'</div>'+
+   '<div style="margin-top:8px">Objetivo semanal: <b>'+estaSemana+' de '+meta+'</b> sesiones '+(estaSemana>=meta?'✅':'')+
+   '<div style="height:10px;background:#333;border-radius:5px;margin-top:6px"><div style="height:10px;border-radius:5px;background:#30d158;width:'+Math.min(100,estaSemana/meta*100)+'%"></div></div></div>'+
+   '<div style="margin-top:10px">Sesiones por semana <input id=metaSem type=number value="'+meta+'" style="width:60px"> <button id=metaBtn>Guardar</button></div>';
+  document.getElementById('metaBtn').onclick=()=>{localStorage.metaSem=Math.max(1,+document.getElementById('metaSem').value||3);calendario()};
+}
+const _showH=showH;showH=function(){_showH();calendario()};calendario();
+// --- PWA: instalable y sin conexión ---
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
