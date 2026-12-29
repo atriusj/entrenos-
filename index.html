@@ -54,6 +54,7 @@ nav button.on{background:#3b82f6}
 .step{display:flex;align-items:center;gap:6px;margin-top:4px}
 .step button{width:44px;height:44px;border-radius:12px;font-size:22px;background:#2c2c2e;padding:0}
 .step b{min-width:38px;text-align:center;font-size:18px}
+.step input{width:58px;text-align:center;font-size:17px;padding:10px 2px}
 .muscles{text-align:center}
 /* Botón Empezar fijo */
 #start{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 10px);max-width:402px;margin:auto;
@@ -124,7 +125,7 @@ textarea{width:100%;background:#2a2a2a;color:#eee;border:1px solid #444;border-r
 </style>
 </head>
 <body>
-<h2>Entrenador <small style="font-size:12px;color:#8e8e93">v6</small></h2>
+<h2>Entrenador <small style="font-size:12px;color:#8e8e93">v7</small></h2>
 <nav>
   <button id="tab0" onclick="tab(0)">Entrenar</button>
   <button id="tab1" onclick="tab(1)">Rutinas</button>
@@ -135,16 +136,27 @@ textarea{width:100%;background:#2a2a2a;color:#eee;border:1px solid #444;border-r
 <section data-tab="0">
   <div class="card" id="tt"></div>
 
+  <div class="card" id="ajustes">
+    <b id="ajustesSum">Ajustes</b>
+    <div class="row"><label>Series<br><span class="step"><button onclick="pasoIn('R',-1)">−</button><input id="R" type="number" onchange="save()"><button onclick="pasoIn('R',1)">+</button></span></label>
+      <label>Descanso entre series (s)<br><span class="step"><button onclick="pasoIn('D',-15)">−</button><input id="D" type="number" onchange="save()"><button onclick="pasoIn('D',15)">+</button></span></label></div>
+    <div class="row"><label>Tiempo de ejercicio (s)<br><span class="step"><button onclick="pasoIn('W',-5)">−</button><input id="W" type="number" value="40" onchange="setW()"><button onclick="pasoIn('W',5)">+</button></span></label>
+      <label>Descanso entre ejercicios (s)<br><span class="step"><button onclick="pasoIn('Q',-5)">−</button><input id="Q" type="number" value="15" onchange="setQ()"><button onclick="pasoIn('Q',5)">+</button></span></label></div>
+    <div class="row"><label>Peso kettlebell (kg)<br><span class="step"><button onclick="pasoIn('KG',-2)">−</button><input id="KG" type="number" inputmode="decimal"
+      onchange="S.kg=+this.value;S.w={};save();draw()"><button onclick="pasoIn('KG',2)">+</button></span></label></div>
+    <label><input type="checkbox" id="VZ" onchange="localStorage.voz=this.checked?1:0"> Voz (puede pausar la música)</label>
+  </div>
+
   <div class="card">
     <b>Generar sesión</b>
     <div class="row">
-      <label class="auto">Tiempo objetivo (min)<br><input id="OBJ" type="number" value="20"></label>
+      <label class="auto">Tiempo objetivo (min)<br><span class="step"><button onclick="pasoIn('OBJ',-5)">−</button><input id="OBJ" type="number" value="20"><button onclick="pasoIn('OBJ',5)">+</button></span></label>
       <label>Intensidad<br><select id="INT"><option>Suave</option><option selected>Media</option><option>Fuerte</option></select></label>
     </div>
     <button onclick="generar()" style="width:100%">Generar sesión</button>
     <div class="g" id="genInfo"></div>
     <div class="row">
-      <label class="auto">Ejercicios<br><input id="N" type="number" value="6"></label>
+      <label class="auto">Ejercicios<br><span class="step"><button onclick="pasoIn('N',-1)">−</button><input id="N" type="number" value="6"><button onclick="pasoIn('N',1)">+</button></span></label>
       <label>Tipo<br><select id="T"><option>Mixto</option><option>Kettlebell</option><option>Cuerpo</option></select></label>
     </div>
     <button onclick="fill()" style="width:100%;background:#2c2c2e">Rellenar al azar</button>
@@ -153,16 +165,6 @@ textarea{width:100%;background:#2a2a2a;color:#eee;border:1px solid #444;border-r
   <button onclick="add()" style="width:100%;background:#2c2c2e">+ Ejercicio</button>
 
 
-  <details class="card" id="ajustes">
-    <summary id="ajustesSum">Ajustes</summary>
-    <div class="row"><label>Series<br><input id="R" type="number" onchange="save()"></label>
-      <label>Descanso entre series (s)<br><input id="D" type="number" onchange="save()"></label></div>
-    <div class="row"><label>Tiempo de ejercicio (s)<br><input id="W" type="number" value="40" onchange="setW()"></label>
-      <label>Descanso entre ejercicios (s)<br><input id="Q" type="number" value="15" onchange="setQ()"></label></div>
-    <div class="row"><label>Peso kettlebell (kg)<br><input id="KG" type="number" inputmode="decimal"
-      onchange="S.kg=+this.value;S.w={};save();draw()"></label></div>
-    <label><input type="checkbox" id="VZ" onchange="localStorage.voz=this.checked?1:0"> Voz (puede pausar la música)</label>
-  </details>
   <button id="start" onclick="go()">Empezar</button>
 </section>
 
@@ -310,6 +312,11 @@ function draw() {
     ${window.Anim ? Anim.button(e[0]) : ''}
   </details>`).join('');
   save();
+}
+function pasoIn(id, delta) {
+  const el = $(id);
+  el.value = Math.max(0, (+el.value || 0) + delta);
+  el.dispatchEvent(new Event('change'));
 }
 function paso(i, campo, delta) {
   const min = campo === 3 ? 2 : 0;
