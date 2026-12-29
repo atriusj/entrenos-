@@ -72,10 +72,10 @@ nav button.on{background:#3b82f6}
 .barra i{display:block;height:10px;border-radius:5px;background:#30d158}
 textarea{width:100%;background:#2a2a2a;color:#eee;border:1px solid #444;border-radius:10px;padding:10px;font-size:14px}
 /* ===== Pantalla de entrenamiento ===== */
-#run{display:none;position:fixed;inset:0;height:100dvh;z-index:9;background:#000;color:#fff;text-align:center;
+#run{display:none;position:fixed;inset:0;height:100dvh;z-index:9;background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--a,#3b82f6) 32%,#000) 0%,#000 62%);color:#fff;text-align:center;
   flex-direction:column;justify-content:space-between;gap:4px;user-select:none;-webkit-user-select:none;touch-action:manipulation;
   padding:calc(env(safe-area-inset-top) + 8px) 14px calc(env(safe-area-inset-bottom) + 10px)}
-#i3{background:#141414;border-radius:12px;padding:6px;font-size:13px;font-variant-numeric:tabular-nums}
+#i3{background:#ffffff14;border-radius:999px;padding:6px 14px;font-size:13px;font-variant-numeric:tabular-nums;align-self:center}
 #ph{font-size:14px;letter-spacing:3px;font-weight:700;color:var(--a,#3b82f6)}
 #s{font-size:clamp(22px,3.6dvh,32px);font-weight:800;text-transform:uppercase;line-height:1.1;color:var(--a,#fff)}
 #run:not(.work) #s{color:#fff;text-transform:none;font-weight:600}
@@ -95,9 +95,9 @@ textarea{width:100%;background:#2a2a2a;color:#eee;border:1px solid #444;border-r
 #i1{font-size:14px;color:#8e8e93}
 #i2{font-size:15px}
 #run:not(.work) #i2{background:#1c1c1e;border-radius:16px;padding:14px;font-size:19px;font-weight:700;width:100%}
-#up div{background:#141414;border-radius:10px;padding:5px 10px;font-size:13px;text-align:left}
-#ctl{display:flex;justify-content:center;gap:14px;align-items:center}
-#ctl button{width:62px;height:62px;border-radius:50%;padding:0;background:#1c1c1e;display:flex;align-items:center;justify-content:center}
+#up div{background:#ffffff14;border-radius:999px;padding:7px 14px;font-size:13px;text-align:center}
+#ctl{display:flex;justify-content:center;gap:12px;align-items:center;flex-wrap:nowrap}
+#ctl button{width:58px;height:58px;flex:0 0 auto;border-radius:50%;padding:0;background:#1c1c1e;display:flex;align-items:center;justify-content:center}
 #ctl svg{width:30px;height:30px}
 #ctl #pp{width:76px;height:76px;background:#fff;color:#111}
 #ctl #stp{background:#3a1212;color:#ff6b6b;border:2px solid #ff453a;font-size:13px;font-weight:700}
@@ -107,9 +107,10 @@ textarea{width:100%;background:#2a2a2a;color:#eee;border:1px solid #444;border-r
 #sens .caras button{flex:1;padding:10px 2px;font-size:24px;background:#2c2c2e;border-radius:12px}
 #sens .caras button div{font-size:11px;color:#aeaeb2}
 #sens .saltar{width:100%;margin-top:8px;background:#2c2c2e;color:#aeaeb2}
-#repctl{display:none;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap}
-#repFin{padding:16px 22px;border-radius:40px;font-size:18px;font-weight:700;background:#30d158;color:#000}
-#repctl .pm{width:62px;height:62px;border-radius:50%;font-size:28px;background:#1c1c1e;padding:0}
+#repctl{display:none;gap:10px;justify-content:center;align-items:center;flex-wrap:nowrap;width:100%}
+#repFin{flex:1;padding:16px 8px;border-radius:40px;font-size:17px;font-weight:700;background:#30d158;color:#000;white-space:nowrap}
+#repMas{flex:1.2;padding:16px 8px;border-radius:40px;font-size:20px;font-weight:800;background:#fff;color:#111;white-space:nowrap}
+#repctl .pm{width:56px;height:56px;flex:0 0 56px;border-radius:50%;font-size:26px;background:#1c1c1e;padding:0}
 </style>
 </head>
 <body>
@@ -123,8 +124,6 @@ textarea{width:100%;background:#2a2a2a;color:#eee;border:1px solid #444;border-r
 <!-- ===== Pestaña Entrenar ===== -->
 <section data-tab="0">
   <div class="card" id="tt"></div>
-  <div id="list"></div>
-  <button onclick="add()" style="width:100%;background:#2c2c2e">+ Ejercicio</button>
 
   <div class="card">
     <b>Generar sesión</b>
@@ -140,6 +139,9 @@ textarea{width:100%;background:#2a2a2a;color:#eee;border:1px solid #444;border-r
     </div>
     <button onclick="fill()" style="width:100%;background:#2c2c2e">Rellenar al azar</button>
   </div>
+  <div id="list"></div>
+  <button onclick="add()" style="width:100%;background:#2c2c2e">+ Ejercicio</button>
+
 
   <details class="card" id="ajustes">
     <summary id="ajustesSum">Ajustes</summary>
@@ -398,7 +400,7 @@ function say(x) {
    de tiempo (performance.now) para no acumular error. Las fases
    por repeticiones SOLO avanzan con acción del usuario. */
 const run = { activo:false, pausa:false, accion:null, inicio:0, pausadoEn:0, pausaTotal:0,
-              sensaciones:[], repsHechas:0, lock:null };
+              sensaciones:[], repsHechas:0, repsLog:[], lock:null };
 const esperar = ms => new Promise(r => setTimeout(r, ms));
 const transcurrido = () => run.activo
   ? ((run.pausa ? run.pausadoEn : performance.now()) - run.inicio - run.pausaTotal) / 1000 : 0;
@@ -439,10 +441,10 @@ async function cuentaAtras(segundos, nombre, fase) {
 /* Fase por repeticiones: espera indefinidamente al usuario. */
 async function faseRepeticiones(e, serie, idx) {
   pintar('TRABAJO', e[0], DS[e[0]], `Serie ${serie} de ${S.r}`,
-    `Ejercicio ${idx+1} de ${S.e.length} · objetivo ${e[3]} repeticiones` +
+    `Ejercicio ${idx+1} de ${S.e.length} · toca ＋1 en cada repetición` + (e[3] ? ` · objetivo ${e[3]}` : '') +
     (K.includes(e[0]) && kg(e[0]) ? ` · ${kg(e[0])} kg` : ''), hue(e[0]));
-  say(`${e[0]}. ${e[3]} repeticiones`);
-  run.repsHechas = e[3];
+  say(`${e[0]}. Cuenta tus repeticiones`);
+  run.repsHechas = 0;
   $('t').textContent = run.repsHechas;
   $('ring').style.setProperty('--p', '100%');
   $('run').classList.remove('last');
@@ -455,6 +457,7 @@ async function faseRepeticiones(e, serie, idx) {
   }
   $('repctl').style.display = 'none';
   const a = run.accion; run.accion = null;
+  if (a === 'terminado' || a === 'siguiente') run.repsLog.push(run.repsHechas);
   return a; // 'terminado' | 'siguiente' | 'anterior' | 'parar'
 }
 /* Veredicto de sensación: bloquea hasta tocar una cara o Saltar. */
@@ -498,7 +501,7 @@ document.addEventListener('visibilitychange', () => {
 async function go() {
   if (!S.e.length || run.activo) return;
   save();
-  Object.assign(run, {activo:true, pausa:false, accion:null, sensaciones:[],
+  Object.assign(run, {activo:true, pausa:false, accion:null, sensaciones:[], repsLog:[],
     inicio:performance.now(), pausadoEn:0, pausaTotal:0});
   const el = $('run');
   el.style.display = 'flex'; el.classList.remove('pz');
@@ -569,7 +572,7 @@ async function go() {
     f: new Date().toLocaleString('es-ES', {dateStyle:'medium', timeStyle:'short'}),
     t: Math.round(transcurrido()), r: S.r,
     e: S.e.map(x => x[0] + (x[3] ? ' ×' + x[3] : '') + (K.includes(x[0]) && kg(x[0]) ? ` (${kg(x[0])} kg)` : '')),
-    x: run.sensaciones });
+    x: run.sensaciones, reps: run.repsLog });
   localStorage.hist4 = JSON.stringify(H);
   showH(); snd('bowl');
   pintar('FIN', '¡Terminado! 🎉', '', 'Tiempo total: ' + fmt(H[H.length-1].t), '', '#30d158');
@@ -599,14 +602,16 @@ $('stp').onclick = ev => { ev.stopPropagation();
   if ($('stp').textContent === 'Cerrar') { $('run').style.display = 'none'; return; }
   run.accion = 'parar'; if (run.resolverSensacion) run.resolverSensacion();
 };
-$('run').onclick = ev => { if (!ev.target.closest('button')) alternarPausa(); };
+$('run').onclick = ev => { if (ev.target.closest('button')) return;
+  if ($('repctl').style.display === 'flex') { run.repsHechas++; $('t').textContent = run.repsHechas; snd('tick'); }
+  else alternarPausa(); };
 $('sens').innerHTML = '<div style="font-size:15px;margin-bottom:8px">¿Cómo ha ido?</div><div class="caras">' +
   CARAS.map((v,i) => `<button data-sens="${i+1}">${v[0]}<div>${v[1]}</div></button>`).join('') +
   '</div><button class="saltar" data-sens="0">Saltar</button>';
 $('repctl').innerHTML =
-  '<button id="repFin">He terminado ✓</button>' +
-  '<button class="pm" id="repMenos">−</button><div style="font-size:14px;color:#aeaeb2">repeticiones<br>hechas</div>' +
-  '<button class="pm" id="repMas">+</button>';
+  '<button class="pm" id="repMenos" aria-label="Quitar una">−</button>' +
+  '<button id="repMas">＋1 rep</button>' +
+  '<button id="repFin">He terminado ✓</button>';
 $('repFin').onclick = ev => { ev.stopPropagation(); run.accion = 'terminado'; };
 $('repMenos').onclick = ev => { ev.stopPropagation(); run.repsHechas = Math.max(0, run.repsHechas-1); $('t').textContent = run.repsHechas; };
 $('repMas').onclick = ev => { ev.stopPropagation(); run.repsHechas++; $('t').textContent = run.repsHechas; };
@@ -630,6 +635,7 @@ function showH() {
   calendario();
   $('hist').innerHTML = H.slice().reverse().map(h => `<div class="card"><b>${esc(h.f)}</b> · ${fmt(h.t)}<br>${h.r} series<br>
     <span class="g">${esc(h.e.join(', '))}</span>
+    ${h.reps && h.reps.length ? `<br><span class="g">Repeticiones hechas: ${h.reps.join(' · ')}</span>` : ''}
     ${h.x && h.x.length ? `<br><span class="g">Sensación: ${h.x.map(v => (CARAS[v-1]||[''])[0]).join(' ')}</span>` : ''}
     </div>`).join('') || '<div class="g">Aún no hay entrenamientos.</div>';
 }
