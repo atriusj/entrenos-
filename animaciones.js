@@ -415,3 +415,168 @@
 
 // Uso sin conexión
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// Calendario y rachas (pestaña Progreso). Usa el historial H de la app.
+(function () {
+  if (typeof H === 'undefined' || !document.getElementById('pr')) return;
+  const progreso = document.getElementById('pr');
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.dataset.tab = 2;
+  card.style.display = 'none';
+  progreso.after(card);
+  const css = document.createElement('style');
+  css.textContent = '.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-top:8px}.cal span{font-size:12px;color:#8e8e93}' +
+    '.cal button{padding:0;height:38px;border-radius:19px;background:none;font-size:14px}.cal button.si{background:#30d158;color:#000;font-weight:700}.cal button.hoy{box-shadow:inset 0 0 0 2px #fff}' +
+    '.cab{display:flex;justify-content:space-between;align-items:center;text-transform:capitalize}.cab button{padding:6px 14px;background:#333}';
+  document.head.append(css);
+
+  const inicio = x => { const d = new Date(x); d.setHours(0, 0, 0, 0); return d; };
+  const sumar = (d, n) => { const r = new Date(d); r.setDate(r.getDate() + n); return r; };
+  const lunes = d => sumar(d, -((d.getDay() + 6) % 7));
+  let mes = inicio(new Date()); mes.setDate(1);
+
+  // Racha actual: sigue viva aunque el periodo de ahora aún esté sin entrenar
+  function racha(marcas, desde, paso) {
+    let d = desde, n = 0;
+    if (!marcas.has(d.getTime())) d = sumar(d, -paso);
+    while (marcas.has(d.getTime())) { n++; d = sumar(d, -paso); }
+    return n;
+  }
+
+  function pintarCal() {
+    const hechos = H.filter(h => h.d);
+    const dias = new Set(hechos.map(h => inicio(h.d).getTime()));
+    const semanas = new Set(hechos.map(h => lunes(inicio(h.d)).getTime()));
+    let mejor = 0;
+    dias.forEach(t => {
+      if (dias.has(sumar(t, -1).getTime())) return;
+      let n = 0;
+      while (dias.has(sumar(t, n).getTime())) n++;
+      mejor = Math.max(mejor, n);
+    });
+    const hoy = inicio(new Date()), total = new Date(mes.getFullYear(), mes.getMonth() + 1, 0).getDate();
+    let celdas = [...'LMXJVSD'].map(x => '<span>' + x + '</span>').join('') + '<span></span>'.repeat((mes.getDay() + 6) % 7);
+    for (let i = 0; i < total; i++) {
+      const t = sumar(mes, i).getTime();
+      celdas += '<button data-t="' + t + '" class="' + (dias.has(t) ? 'si ' : '') + (t === hoy.getTime() ? 'hoy' : '') + '">' + (i + 1) + '</button>';
+    }
+    card.innerHTML = '<b>Rachas</b><div class="kp" style="margin:8px 0 14px"><div><b>' + racha(dias, hoy, 1) + '</b>días seguidos</div><div><b>' +
+      racha(semanas, lunes(hoy), 7) + '</b>semanas seguidas</div><div><b>' + mejor + '</b>mejor racha (días)</div></div>' +
+      '<div class="cab"><button data-m="-1">‹</button><b>' + mes.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }) + '</b><button data-m="1">›</button></div>' +
+      '<div class="cal">' + celdas + '</div><div class="g" id="cal-d">Toca un día marcado para ver el entreno.</div>';
+  }
+
+  card.onclick = ev => {
+    const b = ev.target.closest('button');
+    if (!b) return;
+    if (b.dataset.m) { mes.setMonth(mes.getMonth() + Number(b.dataset.m)); pintarCal(); return; }
+    const lista = H.filter(h => h.d && inicio(h.d).getTime() === Number(b.dataset.t));
+    document.getElementById('cal-d').textContent = lista.length ?
+      lista.map(h => Math.round(h.t / 60) + ' min: ' + h.e.join(', ')).join(' | ') : 'Sin entreno ese día.';
+  };
+  new MutationObserver(pintarCal).observe(progreso, { childList: true });
+  pintarCal();
+})();
+
+// Pantalla Entrenar más clara: tiempo total arriba y bloques plegados
+(function () {
+  const tt = document.getElementById('tt'), n = document.getElementById('N'), lista = document.getElementById('list');
+  const ajustes = document.querySelector('details');
+  if (!tt || !n || !lista || !ajustes) return;
+  ajustes.before(tt);
+  ajustes.open = false;
+
+  const azar = document.createElement('details'), titulo = document.createElement('summary'), caja = n.parentElement;
+  azar.className = 'card';
+  azar.dataset.tab = 0;
+  titulo.textContent = 'Generar rutina al azar';
+  caja.before(azar);
+  azar.append(titulo, caja);
+  delete caja.dataset.tab;
+  caja.className = '';
+  caja.style.cssText = 'margin-top:10px';
+
+  const cab = document.createElement('h3');
+  cab.textContent = 'Tu rutina';
+  cab.dataset.tab = 0;
+  cab.style.margin = '20px 4px 6px';
+  lista.before(cab);
+
+  const css = document.createElement('style');
+  css.textContent = '#tt{font-size:30px;font-weight:800;color:#fff;background:linear-gradient(135deg,#14532d,#1c1c1e);padding:18px}' +
+    '#tt small{display:block;font-size:14px;font-weight:400;color:#a7f3d0;margin-top:4px}summary{font-weight:600}';
+  document.head.append(css);
+})();
+
+// Nombre de la rutina, resumen final y orden de ejercicios
+(function () {
+  const $id = id => document.getElementById(id);
+  const tt = $id('tt'), lista = $id('list'), stp = $id('stp'), run = $id('run');
+  if (!tt || !lista || !stp || !run || typeof S === 'undefined') return;
+  const css = document.createElement('style');
+  css.textContent = '#nr{font-size:20px;font-weight:700;margin:6px 4px}#list .card{position:relative}#list .hd{padding-right:140px}' +
+    '.mv{position:absolute;right:56px;top:10px;display:flex;gap:4px}.mv button{padding:6px 11px;background:#333}' +
+    '#run.fin #ring,#run.fin #i3,#run.fin #anm-r{display:none!important}';
+  document.head.append(css);
+
+  // Nombre: se guarda junto a los ejercicios; si cambian, pasa a «Rutina personalizada»
+  const firma = () => S.e.map(e => e[0]).sort().join('|');
+  const BASE = ['Goblet squat', 'Flexiones', 'Remo a un brazo', 'Swing a dos manos', 'Plancha'].sort().join('|');
+  const nr = document.createElement('div');
+  nr.id = 'nr';
+  nr.dataset.tab = 0;
+  tt.before(nr);
+  const nombrar = () => {
+    let g = {};
+    try { g = JSON.parse(localStorage.nombre4 || '{}'); } catch (e) {}
+    const f = firma();
+    nr.textContent = g.f === f ? g.n : f === BASE ? 'Cuerpo completo básico' : 'Rutina personalizada';
+  };
+  document.addEventListener('click', ev => {
+    const b = ev.target.closest('button');
+    if (!b || b.classList.contains('x') || !b.parentElement) return;
+    const titulo = b.closest('.card')?.querySelector('b')?.textContent;
+    if (!b.closest('#favs') && titulo !== 'Sesiones preparadas' && titulo !== 'Yoga') return;
+    const n = b.textContent;
+    setTimeout(() => { localStorage.nombre4 = JSON.stringify({ n, f: firma() }); nombrar(); });
+  }, true);
+  const antes = save;
+  save = function () { antes(); nombrar(); };
+  nombrar();
+
+  // Flechas para reordenar
+  const flechas = () => [...lista.children].forEach((c, i) => {
+    if (c.querySelector('.mv')) return;
+    const m = document.createElement('div');
+    m.className = 'mv';
+    [['↑', -1, 'Subir'], ['↓', 1, 'Bajar']].forEach(([texto, d, etiqueta]) => {
+      const b = document.createElement('button');
+      b.textContent = texto;
+      b.setAttribute('aria-label', etiqueta);
+      b.onclick = () => {
+        const j = i + d;
+        if (j < 0 || j >= S.e.length) return;
+        [S.e[i], S.e[j]] = [S.e[j], S.e[i]];
+        draw();
+        save();
+      };
+      m.append(b);
+    });
+    c.append(m);
+  });
+  new MutationObserver(flechas).observe(lista, { childList: true });
+  flechas();
+
+  // Resumen al terminar
+  new MutationObserver(() => {
+    const fin = stp.textContent === 'Cerrar';
+    run.classList.toggle('fin', fin);
+    if (!fin) return;
+    const dias = new Set(H.filter(h => h.d).map(h => new Date(h.d).toDateString()));
+    let d = new Date(), racha = 0;
+    while (dias.has(d.toDateString())) { racha++; d.setDate(d.getDate() - 1); }
+    $id('i2').textContent = S.e.length + ' ejercicios · ' + S.r + (S.r === 1 ? ' serie' : ' series');
+    $id('dsr').textContent = 'Racha: ' + racha + (racha === 1 ? ' día' : ' días') + ' · ' + nr.textContent;
+  }).observe(stp, { childList: true });
+})();
