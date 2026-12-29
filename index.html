@@ -47,7 +47,11 @@ nav button.on{background:#3b82f6}
 .seg{display:flex;gap:6px;margin:10px 0}
 .seg button{flex:1;background:#333}
 .seg button.on-time{background:#3b82f6}
-.seg button.on-reps{background:#30d158;color:#000;font-weight:700}
+.check{display:flex;align-items:center;gap:10px;font-size:16px;padding:10px 0}
+.check input{width:26px;height:26px;accent-color:#30d158}
+.step{display:flex;align-items:center;gap:6px;margin-top:4px}
+.step button{width:44px;height:44px;border-radius:12px;font-size:22px;background:#2c2c2e;padding:0}
+.step b{min-width:38px;text-align:center;font-size:18px}
 .muscles{text-align:center}
 /* Botón Empezar fijo */
 #start{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 10px);max-width:402px;margin:auto;
@@ -107,7 +111,11 @@ textarea{width:100%;background:#2a2a2a;color:#eee;border:1px solid #444;border-r
 #sens .caras button{flex:1;padding:10px 2px;font-size:24px;background:#2c2c2e;border-radius:12px}
 #sens .caras button div{font-size:11px;color:#aeaeb2}
 #sens .saltar{width:100%;margin-top:8px;background:#2c2c2e;color:#aeaeb2}
-#repctl{display:none;gap:10px;justify-content:center;align-items:center;flex-wrap:nowrap;width:100%}
+#repctl{display:none;width:100%}
+#repctl .titulo{font-size:15px;color:#aeaeb2;margin-bottom:8px}
+#repctl .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#repctl .grid button{padding:16px 0;font-size:22px;font-weight:800;border-radius:16px;background:#1c1c1e;color:#fff}
+#repctl .grid button.obj{background:#30d158;color:#000}
 #repFin{flex:1;padding:16px 8px;border-radius:40px;font-size:17px;font-weight:700;background:#30d158;color:#000;white-space:nowrap}
 #repMas{flex:1.2;padding:16px 8px;border-radius:40px;font-size:20px;font-weight:800;background:#fff;color:#111;white-space:nowrap}
 #repctl .pm{width:56px;height:56px;flex:0 0 56px;border-radius:50%;font-size:26px;background:#1c1c1e;padding:0}
@@ -284,15 +292,13 @@ function draw() {
     <select onchange="S.e[${i}][0]=this.value;save();draw()">${opts(e[0])}</select>
     <div class="g">${gtxt(e[0])}</div><div class="g">${esc(DS[e[0]]||'')}</div>
     <div class="muscles">${body(G[e[0]]||'')}</div>
-    <div class="seg">
-      <button class="${e[3]?'':'on-time'}" onclick="S.e[${i}][3]=0;save();draw()">⏱ Tiempo</button>
-      <button class="${e[3]?'on-reps':''}" onclick="S.e[${i}][3]=S.e[${i}][3]||10;save();draw()">🔢 Repeticiones</button>
-    </div>
+    <label class="check"><input type="checkbox" ${e[3]?'checked':''}
+      onchange="S.e[${i}][3]=this.checked?(S.e[${i}][3]||12):0;save();draw()"> Por repeticiones (sin tiempo)</label>
     <div class="row">
       ${e[3]
-        ? `<label>Repeticiones<br><input type="number" value="${e[3]}" oninput="S.e[${i}][3]=Math.max(1,+this.value||1);save()" onchange="draw()"></label>`
-        : `<label>Trabajo (s)<br><input type="number" value="${e[1]}" onchange="S.e[${i}][1]=+this.value;save();draw()"></label>`}
-      <label>Descanso (s)<br><input type="number" value="${e[2]}" onchange="S.e[${i}][2]=+this.value;save();draw()"></label>
+        ? `<label>Objetivo (reps)<br><span class="step"><button onclick="paso(${i},3,-2)">−</button><b>${e[3]}</b><button onclick="paso(${i},3,2)">+</button></span></label>`
+        : `<label>Trabajo (s)<br><span class="step"><button onclick="paso(${i},1,-5)">−</button><b>${e[1]}</b><button onclick="paso(${i},1,5)">+</button></span></label>`}
+      <label>Descanso (s)<br><span class="step"><button onclick="paso(${i},2,-5)">−</button><b>${e[2]}</b><button onclick="paso(${i},2,5)">+</button></span></label>
       ${K.includes(e[0]) ? `<label>Peso (kg)<br><input type="number" inputmode="decimal" value="${kg(e[0])||''}"
         onchange="S.w[S.e[${i}][0]]=+this.value;save();draw()"></label>` : ''}
     </div>
@@ -300,6 +306,10 @@ function draw() {
     ${window.Anim ? Anim.button(e[0]) : ''}
   </details>`).join('');
   save();
+}
+function paso(i, campo, delta) {
+  const min = campo === 3 ? 2 : 0;
+  S.e[i][campo] = Math.max(min, (S.e[i][campo] || 0) + delta); save(); draw();
 }
 function add() { S.e.push(['Sentadillas', +$('W').value || 40, +$('Q').value || 15]); abiertas.add(S.e.length-1); draw(); }
 function setW() { S.e.forEach(e => { if (!e[3]) e[1] = +$('W').value; }); draw(); }
@@ -441,14 +451,16 @@ async function cuentaAtras(segundos, nombre, fase) {
 /* Fase por repeticiones: espera indefinidamente al usuario. */
 async function faseRepeticiones(e, serie, idx) {
   pintar('TRABAJO', e[0], DS[e[0]], `Serie ${serie} de ${S.r}`,
-    `Ejercicio ${idx+1} de ${S.e.length} · toca ＋1 en cada repetición` + (e[3] ? ` · objetivo ${e[3]}` : '') +
+    `Ejercicio ${idx+1} de ${S.e.length} · al acabar toca cuántas has hecho` +
     (K.includes(e[0]) && kg(e[0]) ? ` · ${kg(e[0])} kg` : ''), hue(e[0]));
-  say(`${e[0]}. Cuenta tus repeticiones`);
+  say(`${e[0]}. Por repeticiones`);
   run.repsHechas = 0;
-  $('t').textContent = run.repsHechas;
+  $('t').textContent = '🔢';
+  document.querySelectorAll('#repctl .grid button').forEach(b =>
+    b.classList.toggle('obj', +b.dataset.reps === e[3]));
   $('ring').style.setProperty('--p', '100%');
   $('run').classList.remove('last');
-  $('repctl').style.display = 'flex';
+  $('repctl').style.display = 'block';
   const t0 = performance.now();
   while (!run.accion) {
     $('i3').textContent = 'Transcurrido ' + fmt(transcurrido()) +
@@ -603,18 +615,18 @@ $('stp').onclick = ev => { ev.stopPropagation();
   run.accion = 'parar'; if (run.resolverSensacion) run.resolverSensacion();
 };
 $('run').onclick = ev => { if (ev.target.closest('button')) return;
-  if ($('repctl').style.display === 'flex') { run.repsHechas++; $('t').textContent = run.repsHechas; snd('tick'); }
-  else alternarPausa(); };
+  if ($('repctl').style.display !== 'block') alternarPausa(); };
 $('sens').innerHTML = '<div style="font-size:15px;margin-bottom:8px">¿Cómo ha ido?</div><div class="caras">' +
   CARAS.map((v,i) => `<button data-sens="${i+1}">${v[0]}<div>${v[1]}</div></button>`).join('') +
   '</div><button class="saltar" data-sens="0">Saltar</button>';
-$('repctl').innerHTML =
-  '<button class="pm" id="repMenos" aria-label="Quitar una">−</button>' +
-  '<button id="repMas">＋1 rep</button>' +
-  '<button id="repFin">He terminado ✓</button>';
-$('repFin').onclick = ev => { ev.stopPropagation(); run.accion = 'terminado'; };
-$('repMenos').onclick = ev => { ev.stopPropagation(); run.repsHechas = Math.max(0, run.repsHechas-1); $('t').textContent = run.repsHechas; };
-$('repMas').onclick = ev => { ev.stopPropagation(); run.repsHechas++; $('t').textContent = run.repsHechas; };
+$('repctl').innerHTML = '<div class="titulo">¿Cuántas repeticiones has hecho?</div><div class="grid">' +
+  [8,10,12,14,16,18,20].map(n => `<button data-reps="${n}">${n}</button>`).join('') +
+  '<button data-reps="0">Otra</button></div>';
+$('repctl').querySelectorAll('.grid button').forEach(b => b.onclick = ev => {
+  ev.stopPropagation();
+  run.repsHechas = +b.dataset.reps || Math.max(0, +prompt('¿Cuántas repeticiones has hecho?') || 0);
+  run.accion = 'terminado';
+});
 
 /* ---------- Progreso, calendario e historial ---------- */
 function showH() {
