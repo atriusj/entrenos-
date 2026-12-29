@@ -75,7 +75,7 @@ function oldProg(){let now=Date.now(),wk=H.filter(h=>h.d&&now-h.d<6048e5),min=a=
 function showH(){prog();hist.innerHTML=H.slice().reverse().map(h=>`<div class=card><b>${h.f}</b> - ${fmt(h.t)}<br>${h.r} series<br><span class=g>${h.e.join(', ')}</span>${h.x&&h.x.length?'<br><span class=g>Sensación: '+h.x.map(v=>['','😌','🙂','😐','😖','🥵'][v]||'').join(' ')+'</span>':''}</div>`).join('')||'<div class=g>Aún no hay entrenamientos.</div>'}
 function clr(){if(confirm('¿Borrar todo el historial?')){H=[];localStorage.hist4='[]';showH()}}
 S.w=S.w||{};const kg=n=>S.w[n]||S.kg||0;KG.value=S.kg||'';R.value=S.r;D.value=S.d;Q.value=S.e.length?S.e[0][2]:15;
-function draw(){list.innerHTML=S.e.map((e,i)=>`<div class=card style="border-left:10px solid ${hue(e[0])}"><button class=x onclick="S.e.splice(${i},1);save();draw()">x</button><select onchange="S.e[${i}][0]=this.value;save();draw()">${opts(e[0])}</select><div class=g>${gtxt(e[0])}</div><div class=g>${DS[e[0]]||''}</div><div style="text-align:center">${body(G[e[0]]||'')}</div>${K.includes(e[0])?`Peso <input type=number inputmode=decimal value="${kg(e[0])||''}" onchange="S.w[S.e[${i}][0]]=+this.value;save()"> kg<br><br>`:''}Trabajo <input type=number value="${e[1]}" onchange="S.e[${i}][1]=+this.value;save()"> s<br><br>Repeticiones <input type=number value="${e[3]||0}" onchange="S.e[${i}][3]=+this.value;save();draw()"> <span class=g>(0 = por tiempo)</span> &nbsp; Descanso <input type=number value="${e[2]}" onchange="S.e[${i}][2]=+this.value;save()"> s<br><a target=_blank href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(e[0]+' ejercicio gif')}">Ver cómo se hace</a>${window.Anim?Anim.button(e[0]):''}</div>`).join('')}
+function draw(){list.innerHTML=S.e.map((e,i)=>`<div class=card style="border-left:10px solid ${hue(e[0])}"><button class=x onclick="S.e.splice(${i},1);save();draw()">x</button><select onchange="S.e[${i}][0]=this.value;save();draw()">${opts(e[0])}</select><div class=g>${gtxt(e[0])}</div><div class=g>${DS[e[0]]||''}</div><div style="text-align:center">${body(G[e[0]]||'')}</div>${K.includes(e[0])?`Peso <input type=number inputmode=decimal value="${kg(e[0])||''}" onchange="S.w[S.e[${i}][0]]=+this.value;save()"> kg<br><br>`:''}Trabajo <input type=number value="${e[1]}" onchange="S.e[${i}][1]=+this.value;save()"> s<br><br>Repeticiones <input type=number value="${e[3]||0}" oninput="S.e[${i}][3]=+this.value;save()" onchange="draw()"> <span class=g>(0 = por tiempo)</span> &nbsp; Descanso <input type=number value="${e[2]}" onchange="S.e[${i}][2]=+this.value;save()"> s<br><a target=_blank href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(e[0]+' ejercicio gif')}">Ver cómo se hace</a>${window.Anim?Anim.button(e[0]):''}</div>`).join('')}
 function fill(){let p=[...new Set(T.value=='Kettlebell'?K:T.value=='Cuerpo'?B:K.concat(B))];p.sort(()=>Math.random()-.5);let n=Math.min(+N.value||1,p.length),ch=[],un=new Set('PCEHBN');while(ch.length<n){let best=-1,c=[];for(const x of p){if(ch.includes(x))continue;let sc=[...G[x]].filter(g=>un.has(g)).length;if(sc>best){best=sc;c=[x]}else if(sc==best)c.push(x)}let x=c[Math.floor(Math.random()*c.length)];ch.push(x);[...G[x]].forEach(g=>un.delete(g))}ch.sort(()=>Math.random()-.5);S.e=ch.map(x=>[x,+W.value,+Q.value]);draw();save()}
 function setW(){S.e.forEach(e=>e[1]=+W.value);save();draw()}
 function setQ(){S.e.forEach(e=>e[2]=+Q.value);save();draw()}
@@ -195,9 +195,10 @@ run.append(sensDiv);
 sensDiv.querySelectorAll('button').forEach(b=>b.onclick=ev=>{ev.stopPropagation();window._sens=window._sens||[];window._sens.push(+b.dataset.sens);sensDiv.querySelectorAll('button').forEach(x=>x.style.outline='');b.style.outline='3px solid #30d158';});
 const repDiv=document.createElement('div');repDiv.id='repctl';
 repDiv.style.cssText='display:none;gap:14px;justify-content:center;align-items:center;order:3';
-repDiv.innerHTML='<button id="repMenos" style="width:62px;height:62px;border-radius:50%;font-size:28px;background:#1c1c1e">−</button><div style="font-size:15px;color:#aeaeb2">repeticiones<br>hechas</div><button id="repMas" style="width:62px;height:62px;border-radius:50%;font-size:28px;background:#1c1c1e">+</button>';
+repDiv.innerHTML='<button id="repFin" style="padding:16px 22px;border-radius:40px;font-size:18px;font-weight:700;background:#30d158;color:#000">He terminado ✓</button><button id="repMenos" style="width:62px;height:62px;border-radius:50%;font-size:28px;background:#1c1c1e">−</button><div style="font-size:15px;color:#aeaeb2">repeticiones<br>hechas</div><button id="repMas" style="width:62px;height:62px;border-radius:50%;font-size:28px;background:#1c1c1e">+</button>';
 run.append(repDiv);
 let repHechas=0;
+repFin.onclick=ev=>{ev.stopPropagation();window._repDone=1;};
 repMenos.onclick=ev=>{ev.stopPropagation();repHechas=Math.max(0,repHechas-1);t.textContent=repHechas;};
 repMas.onclick=ev=>{ev.stopPropagation();repHechas++;t.textContent=repHechas;};
 new MutationObserver(()=>{const descanso=ph.textContent.startsWith('DESCANSO')&&window._sensShownFor!==window._curKey;if(descanso)window._sensShownFor=window._curKey;sensDiv.style.display=descanso?'block':'none';if(descanso)sensDiv.querySelectorAll('button').forEach(x=>x.style.outline='');}).observe(ph,{childList:true});
@@ -208,8 +209,8 @@ async function countReps(e,r,j){
   i2.textContent='Ejercicio '+(j+1)+' de '+S.e.length+' - objetivo '+e[3]+' repeticiones'+(K.includes(e[0])&&kg(e[0])?' · '+kg(e[0])+' kg':'');
   ph.textContent='TRABAJO - repeticiones';say(e[0]+'. '+e[3]+' repeticiones');
   repHechas=e[3];t.textContent=repHechas;fb.style.width='0%';repDiv.style.display='flex';
-  let seg=0;
-  while(!ab&&!sk){while(pz&&!ab&&!sk)await w(.2);if(sk||ab)break;
+  let seg=0;window._repDone=0;sk=0;
+  while(!ab&&!sk&&!window._repDone){while(pz&&!ab&&!sk&&!window._repDone)await w(.2);if(sk||ab||window._repDone)break;
     i3.textContent='Transcurrido '+fmt(el)+' - en este ejercicio '+fmt(seg);
     await w(1);el++;seg++;}
   repDiv.style.display='none';
